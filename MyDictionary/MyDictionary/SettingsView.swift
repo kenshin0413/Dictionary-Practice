@@ -8,27 +8,35 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @State var settings: [String : Bool] = [
-        "通知" : true,
-        "ダークモード" : false,
-        "サウンド" : true,
-        "広告非表示" : false
-    ]
+    @StateObject var vm = SettingsViewModel()
     @State var showModal = false
     var body: some View {
         NavigationStack {
             VStack {
+                TextField("検索", text: $vm.searchText)
+                    .textFieldStyle(.roundedBorder)
+                    .padding()
+                
+                Picker("並び替え", selection: $vm.filter) {
+                    ForEach(FilterOption.allCases, id: \.self) { op in
+                        Text(op.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.horizontal)
+                
                 List {
-                    ForEach(settings.keys.sorted(), id: \.self) { key in
+                    ForEach(vm.filteredSettings.keys.sorted(), id: \.self) { key in
                         Toggle(key, isOn: Binding(
-                            get: { settings[key] ?? false },
-                            set: { settings[key] = $0 }
+                            get: { vm.settings[key] ?? false },
+                            set: { vm.settings[key] = $0 }
                         ))
                     }
+                    .onDelete(perform: vm.delete)
                 }
                 .sheet(isPresented: $showModal) {
                     AddSetiingsView { newSetting in
-                        settings[newSetting] = false
+                        vm.settings[newSetting] = false
                     }
                 }
             }
